@@ -1,0 +1,409 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102820">
+<title>DukaanSaathi Pro</title>
+<style>
+:root{--bg:#f3f6f4;--green:#123c2d;--gold:#d9ad51;--white:#fff;--text:#20332a;--muted:#718078}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+header{background:var(--green);color:white;padding:20px 17px 24px;border-radius:0 0 22px 22px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:43px;height:43px;background:var(--gold);color:#18372b;border-radius:13px;display:grid;place-items:center;font-weight:bold;font-size:22px}
+header h2{margin:0;font-size:20px}
+header small{color:#d5e5db}
+.container{padding:15px;max-width:800px;margin:auto;padding-bottom:95px}
+.section{display:none}.section.active{display:block}
+h3{margin:20px 0 12px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:white;padding:15px;border-radius:15px;box-shadow:0 2px 10px #1028200c}
+.card small{color:var(--muted)}
+.value{font-size:21px;font-weight:bold;margin-top:8px}
+.gold{color:#b1842d}
+.panel{background:white;border-radius:15px;padding:15px;margin:12px 0;box-shadow:0 2px 10px #1028200c}
+label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #dce5df;border-radius:10px;font-size:15px;background:#fff;color:#20332a}
+button{border:0;border-radius:10px;padding:12px 15px;background:var(--green);color:white;font-weight:bold;font-size:14px;cursor:pointer}
+button:active{opacity:.75}
+button.goldbtn{background:var(--gold);color:#17372a}
+button.red{background:#bd4444}
+button.light{background:#eaf1ec;color:var(--green)}
+button.small{padding:7px 10px;font-size:12px}
+.full{width:100%;margin-top:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.item{padding:13px 0;border-bottom:1px solid #edf0ed}
+.item:last-child{border:0}
+.muted{color:var(--muted);font-size:12px}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;overflow-x:auto;gap:2px;padding:9px 4px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -3px 15px #00000010;z-index:10}
+nav button{flex:1;min-width:65px;background:white;color:#66766d;padding:9px 4px;font-size:11px}
+nav button.active{background:#e7f0e9;color:var(--green)}
+nav span{display:block;font-size:19px;margin-bottom:3px}
+.empty{text-align:center;color:#89968e;padding:25px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.stat{font-size:12px;color:var(--muted)}
+.badge{background:#e5f2e9;color:#237245;border-radius:20px;padding:4px 8px;font-size:11px}
+#toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#173b2d;color:white;padding:12px 18px;border-radius:25px;display:none;z-index:30;max-width:90%;text-align:center}
+@media(min-width:600px){.cards{grid-template-columns:repeat(4,1fr)}}
+@media print{
+body{background:white}
+body *{visibility:hidden}
+#printArea,#printArea *{visibility:visible}
+#printArea{position:absolute;top:0;left:0;width:100%;padding:20px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="brand">
+  <div class="logo">DS</div>
+  <div>
+   <h2>DukaanSaathi Pro</h2>
+   <small>Smart Business Management</small>
+  </div>
+ </div>
+ <div style="margin-top:18px">
+  <small>Welcome to your business</small>
+  <h2 id="today">Your Business Dashboard</h2>
+ </div>
+</header>
+
+<main class="container">
+
+<section id="home" class="section active">
+ <h3>Business Overview</h3>
+ <div class="cards">
+  <div class="card"><small>Total Sales</small><div class="value" id="totalSales">₹0</div></div>
+  <div class="card"><small>Total Profit</small><div class="value gold" id="totalProfit">₹0</div></div>
+  <div class="card"><small>Products</small><div class="value" id="totalProducts">0</div></div>
+  <div class="card"><small>Pending Udhaar</small><div class="value" id="totalDue">₹0</div></div>
+ </div>
+ <div class="panel">
+  <h3 style="margin-top:0">Quick Actions</h3>
+  <div class="actions">
+   <button onclick="go('stock')">+ Add Product</button>
+   <button class="goldbtn" onclick="go('sales')">+ New Sale</button>
+   <button class="light" onclick="go('bill')">Create Bill</button>
+  </div>
+ </div>
+ <div class="panel">
+  <div class="row"><b>Recent Sales</b><button class="light small" onclick="go('reports')">View All</button></div>
+  <div id="recentSales"></div>
+ </div>
+ <div class="panel">
+  <b>Low Stock Alerts</b>
+  <div id="lowStock"></div>
+ </div>
+</section>
+
+<section id="stock" class="section">
+ <h3>Stock & Products</h3>
+ <div class="panel">
+  <b id="productHeading">Add New Product</b>
+  <input type="hidden" id="editProductId">
+  <label>Product Name</label><input id="pname" placeholder="e.g. Rice">
+  <label>Buying Price (₹)</label><input id="buy" type="number" min="0" placeholder="45">
+  <label>Selling Price (₹)</label><input id="sell" type="number" min="0" placeholder="60">
+  <label>Stock Quantity</label><input id="qty" type="number" min="0" placeholder="20">
+  <button class="full" onclick="saveProduct()">Save Product</button>
+  <button class="full light" onclick="resetProduct()">Clear Form</button>
+ </div>
+ <div class="panel">
+  <b>Product Inventory</b>
+  <div id="productList"></div>
+ </div>
+</section>
+
+<section id="sales" class="section">
+ <h3>Sales Management</h3>
+ <div class="panel">
+  <label>Select Product</label><select id="saleProduct" onchange="updateSaleTotal()"></select>
+  <label>Quantity</label><input id="saleQty" type="number" min="1" value="1" oninput="updateSaleTotal()">
+  <label>Customer Name (optional)</label><input id="saleCustomer" placeholder="Customer name">
+  <label>Payment Type</label>
+  <select id="salePayment"><option value="cash">Cash / Paid</option><option value="credit">Udhaar / Pending</option></select>
+  <div class="panel" style="background:#f0f5f0">
+   <div class="row"><span>Total Amount</span><b id="saleTotal">₹0</b></div>
+   <div class="row"><span>Estimated Profit</span><b id="saleProfit">₹0</b></div>
+  </div>
+  <button class="full" onclick="saveSale()">Save Sale & Update Stock</button>
+ </div>
+ <div class="panel"><b>Sales History</b><div id="salesList"></div></div>
+</section>
+
+<section id="udhaar" class="section">
+ <h3>Udhaar Management</h3>
+ <div class="panel">
+  <div class="row"><b>Total Pending Amount</b><b id="dueHeading">₹0</b></div>
+  <label>Customer Name</label><input id="dname" placeholder="Customer name">
+  <label>Mobile Number (optional)</label><input id="dphone" inputmode="numeric" placeholder="WhatsApp number">
+  <label>Amount (₹)</label><input id="damount" type="number" min="1" placeholder="500">
+  <label>Note</label><input id="dnote" placeholder="Reason / Details">
+  <button class="full" onclick="addDue()">Save Udhaar</button>
+ </div>
+ <div class="panel"><b>Customer Dues</b><div id="dueList"></div></div>
+</section>
+
+<section id="bill" class="section">
+ <h3>Digital Bill Generator</h3>
+ <div class="panel">
+  <label>Customer Name</label><input id="bname" placeholder="Rahul">
+  <label>WhatsApp Number (with country code)</label><input id="bphone" inputmode="numeric" placeholder="919876543210">
+  <label>Product</label><select id="billProduct" onchange="updateBillTotal()"></select>
+  <label>Quantity</label><input id="bqty" type="number" min="1" value="1" oninput="updateBillTotal()">
+  <div class="panel" style="background:#f0f5f0">
+   <div class="row"><b>Bill Total</b><b id="billTotal">₹0</b></div>
+  </div>
+  <button class="full goldbtn" onclick="createBill()">Generate & Save Bill</button>
+ </div>
+ <div class="panel">
+  <b>Saved Bills</b>
+  <div id="billList"></div>
+ </div>
+</section>
+
+<section id="reports" class="section">
+ <h3>Business Reports</h3>
+ <div class="cards">
+  <div class="card"><small>Total Revenue</small><div class="value" id="rRevenue">₹0</div></div>
+  <div class="card"><small>Net Profit</small><div class="value gold" id="rProfit">₹0</div></div>
+  <div class="card"><small>Total Transactions</small><div class="value" id="rCount">0</div></div>
+  <div class="card"><small>Pending Credit</small><div class="value" id="rDue">₹0</div></div>
+ </div>
+ <div class="panel"><b>All Sales</b><div id="reportList"></div></div>
+ <div class="panel">
+  <b>Data Backup & Restore</b>
+  <p class="muted">Download your business data or restore it from a previous backup.</p>
+  <button class="full" onclick="backup()">Download Backup</button>
+  <label>Restore Backup File</label>
+  <input type="file" id="restoreFile" accept=".json,application/json">
+  <button class="full light" onclick="restoreBackup()">Restore Data</button>
+ </div>
+</section>
+
+</main>
+
+<nav>
+ <button class="active" data-page="home" onclick="go('home')"><span>⌂</span>Home</button>
+ <button data-page="stock" onclick="go('stock')"><span>▣</span>Stock</button>
+ <button data-page="sales" onclick="go('sales')"><span>₹</span>Sales</button>
+ <button data-page="udhaar" onclick="go('udhaar')"><span>◷</span>Udhaar</button>
+ <button data-page="bill" onclick="go('bill')"><span>▤</span>Bill</button>
+ <button data-page="reports" onclick="go('reports')"><span>▥</span>Reports</button>
+</nav>
+
+<div id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+const KEY='dukaansaathi_pro_complete_v1';
+let db={products:[],sales:[],dues:[],bills:[]};
+let currentBill=null;
+
+function load(){
+ try{
+  const saved=localStorage.getItem(KEY);
+  if(saved){
+   const data=JSON.parse(saved);
+   db={products:Array.isArray(data.products)?data.products:[],sales:Array.isArray(data.sales)?data.sales:[],dues:Array.isArray(data.dues)?data.dues:[],bills:Array.isArray(data.bills)?data.bills:[]};
+  }
+ }catch(e){alert('Data read error');}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render();}
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(t){
+ const el=document.getElementById('toast');el.textContent=t;el.style.display='block';
+ setTimeout(()=>el.style.display='none',2400);
+}
+function go(page){
+ document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+ document.getElementById(page).classList.add('active');
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));
+ render();
+}
+function saveProduct(){
+ const name=document.getElementById('pname').value.trim();
+ const buy=Number(document.getElementById('buy').value);
+ const sell=Number(document.getElementById('sell').value);
+ const qty=Number(document.getElementById('qty').value);
+ const edit=document.getElementById('editProductId').value;
+ if(!name||document.getElementById('buy').value===''||document.getElementById('sell').value===''||document.getElementById('qty').value===''||buy<0||sell<0||qty<0){toast('Please enter valid product details');return;}
+ if(sell<buy){if(!confirm('Selling price is below buying price. Continue?'))return;}
+ if(edit){
+  const p=db.products.find(x=>x.id===edit);if(!p)return;
+  p.name=name;p.buy=buy;p.sell=sell;p.qty=qty;
+ }else db.products.push({id:id(),name,buy,sell,qty});
+ resetProduct();save();toast('Product saved successfully');
+}
+function resetProduct(){
+ ['pname','buy','sell','qty','editProductId'].forEach(x=>document.getElementById(x).value='');
+ document.getElementById('productHeading').textContent='Add New Product';
+}
+function editProduct(pid){
+ const p=db.products.find(x=>x.id===pid);if(!p)return;
+ document.getElementById('editProductId').value=p.id;
+ document.getElementById('pname').value=p.name;
+ document.getElementById('buy').value=p.buy;
+ document.getElementById('sell').value=p.sell;
+ document.getElementById('qty').value=p.qty;
+ document.getElementById('productHeading').textContent='Edit Product';
+ go('stock');window.scrollTo(0,0);
+}
+function deleteProduct(pid){
+ const p=db.products.find(x=>x.id===pid);if(!p)return;
+ if(!confirm('Delete '+p.name+'?'))return;
+ db.products=db.products.filter(x=>x.id!==pid);save();toast('Product deleted');
+}
+function updateSelects(){
+ ['saleProduct','billProduct'].forEach(id=>{
+  const el=document.getElementById(id),old=el.value;
+  el.innerHTML='<option value="">Select Product</option>'+db.products.map(p=>`<option value="${p.id}">${safe(p.name)} — ${money(p.sell)} (Stock: ${p.qty})</option>`).join('');
+  if(db.products.some(p=>p.id===old))el.value=old;
+ });
+ updateSaleTotal();updateBillTotal();
+}
+function updateSaleTotal(){
+ const p=db.products.find(x=>x.id===document.getElementById('saleProduct').value);
+ const q=Number(document.getElementById('saleQty').value)||0;
+ document.getElementById('saleTotal').textContent=money(p?p.sell*q:0);
+ document.getElementById('saleProfit').textContent=money(p?(p.sell-p.buy)*q:0);
+}
+function recordSale(p,q,customer,payment,source){
+ if(!p||!Number.isInteger(q)||q<1||p.qty<q)return null;
+ const s={id:id(),date:new Date().toISOString(),product:p.name,productId:p.id,qty:q,price:p.sell,cost:p.buy,total:p.sell*q,profit:(p.sell-p.buy)*q,customer:customer||'Walk-in Customer',payment,source:source||'sale'};
+ p.qty-=q;
+ db.sales.unshift(s);
+ if(payment==='credit'){
+  db.dues.unshift({id:id(),name:customer||'Walk-in Customer',phone:'',amount:s.total,paid:0,note:'Sale: '+p.name,date:s.date,saleId:s.id});
+ }
+ return s;
+}
+function saveSale(){
+ const p=db.products.find(x=>x.id===document.getElementById('saleProduct').value);
+ const q=Number(document.getElementById('saleQty').value);
+ const customer=document.getElementById('saleCustomer').value.trim();
+ const payment=document.getElementById('salePayment').value;
+ if(!p||!Number.isInteger(q)||q<1){toast('Select product and quantity');return;}
+ if(p.qty<q){toast('Not enough stock');return;}
+ if(!confirm('Confirm sale of '+q+' × '+p.name+' for '+money(p.sell*q)+'?'))return;
+ recordSale(p,q,customer,payment,'sale');
+ document.getElementById('saleQty').value=1;
+ document.getElementById('saleCustomer').value='';
+ save();toast('Sale saved and stock updated');
+}
+function addDue(){
+ const name=document.getElementById('dname').value.trim();
+ const phone=document.getElementById('dphone').value.trim();
+ const amount=Number(document.getElementById('damount').value);
+ const note=document.getElementById('dnote').value.trim();
+ if(!name||!Number.isFinite(amount)||amount<=0){toast('Enter customer and valid amount');return;}
+ db.dues.unshift({id:id(),name,phone,amount,paid:0,note,date:new Date().toISOString()});
+ ['dname','dphone','damount','dnote'].forEach(x=>document.getElementById(x).value='');
+ save();toast('Udhaar saved');
+}
+function collectDue(did){
+ const d=db.dues.find(x=>x.id===did);if(!d)return;
+ const remaining=d.amount-d.paid;
+ const value=prompt('Remaining: '+money(remaining)+'\nEnter amount received:');
+ if(value===null)return;
+ const n=Number(value);
+ if(!Number.isFinite(n)||n<=0||n>remaining){toast('Invalid payment amount');return;}
+ d.paid+=n;save();toast('Payment recorded');
+}
+function updateBillTotal(){
+ const p=db.products.find(x=>x.id===document.getElementById('billProduct').value);
+ const q=Number(document.getElementById('bqty').value)||0;
+ document.getElementById('billTotal').textContent=money(p?p.sell*q:0);
+}
+function createBill(){
+ const p=db.products.find(x=>x.id===document.getElementById('billProduct').value);
+ const q=Number(document.getElementById('bqty').value);
+ const name=document.getElementById('bname').value.trim();
+ const phone=document.getElementById('bphone').value.replace(/\D/g,'');
+ if(!p||!Number.isInteger(q)||q<1||!name){toast('Enter customer, product and quantity');return;}
+ if(p.qty<q){toast('Not enough stock');return;}
+ if(phone&&phone.length<10){toast('Check WhatsApp number');return;}
+ if(!confirm('Generate bill for '+money(p.sell*q)+'?'))return;
+ const s=recordSale(p,q,name,'cash','bill');
+ const b={id:id(),saleId:s.id,date:s.date,name,phone,product:p.name,qty:q,price:p.sell,total:s.total};
+ db.bills.unshift(b);currentBill=b;
+ save();showBill(b);
+ ['bname','bphone'].forEach(x=>document.getElementById(x).value='');
+ document.getElementById('bqty').value=1;
+ toast('Bill generated and stock updated');
+}
+function billText(b){
+ return `DUKAANSAATHI PRO\nDigital Invoice\nBill No: ${b.id}\nDate: ${new Date(b.date).toLocaleString('en-IN')}\nCustomer: ${b.name}\n--------------------------\n${b.product} x ${b.qty}\nRate: ${money(b.price)}\nTotal: ${money(b.total)}\n--------------------------\nThank you for shopping!`;
+}
+function showBill(b){
+ currentBill=b;
+ document.getElementById('printArea').innerHTML=`<div style="max-width:420px;margin:auto;font-family:Arial;color:#111"><h2 style="text-align:center">DUKAANSAATHI PRO</h2><p style="text-align:center">Digital Invoice</p><hr><p>Bill No: ${safe(b.id)}</p><p>Date: ${safe(new Date(b.date).toLocaleString('en-IN'))}</p><p>Customer: ${safe(b.name)}</p><hr><table style="width:100%;border-collapse:collapse"><tr><th align="left">Product</th><th>Qty</th><th align="right">Amount</th></tr><tr><td>${safe(b.product)}</td><td align="center">${b.qty}</td><td align="right">${money(b.total)}</td></tr></table><hr><h2 style="text-align:right">Total: ${money(b.total)}</h2><p style="text-align:center">Thank you for shopping!</p></div>`;
+ const actions=document.getElementById('billList');
+ const el=document.createElement('div');el.className='panel';
+ el.innerHTML=`<b>Latest Bill: ${safe(b.name)}</b><p>${safe(b.product)} × ${b.qty} — ${money(b.total)}</p><div class="actions"><button onclick="shareBill('${b.id}')">WhatsApp</button><button class="light" onclick="printBill('${b.id}')">Print / PDF</button></div>`;
+ actions.prepend(el);
+}
+function shareBill(bid){
+ const b=db.bills.find(x=>x.id===bid);if(!b)return;
+ if(!b.phone){toast('No WhatsApp number saved');return;}
+ const url='https://wa.me/'+b.phone+'?text='+encodeURIComponent(billText(b));
+ window.open(url,'_blank');
+}
+function printBill(bid){
+ const b=db.bills.find(x=>x.id===bid);if(!b)return;
+ showPrintOnly(b);window.print();
+}
+function showPrintOnly(b){
+ document.getElementById('printArea').innerHTML=`<div style="max-width:420px;margin:auto;font-family:Arial;color:#111"><h2 style="text-align:center">DUKAANSAATHI PRO</h2><p style="text-align:center">Digital Invoice</p><hr><p>Bill No: ${safe(b.id)}</p><p>Date: ${new Date(b.date).toLocaleString('en-IN')}</p><p>Customer: ${safe(b.name)}</p><hr><p>${safe(b.product)} × ${b.qty}</p><p>Rate: ${money(b.price)}</p><hr><h2>Total: ${money(b.total)}</h2><p style="text-align:center">Thank you!</p></div>`;
+}
+function backup(){
+ const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='DukaanSaathiPro-Backup.json';a.click();URL.revokeObjectURL(a.href);
+ toast('Backup downloaded');
+}
+function restoreBackup(){
+ const f=document.getElementById('restoreFile').files[0];if(!f){toast('Choose a backup file');return;}
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const d=JSON.parse(r.result);
+   if(!d||!Array.isArray(d.products)||!Array.isArray(d.sales)||!Array.isArray(d.dues)||!Array.isArray(d.bills))throw Error();
+   if(!confirm('Restore backup? Current app data will be replaced.'))return;
+   db=d;save();toast('Backup restored');
+  }catch(e){toast('Invalid backup file');}
+ };
+ r.readAsText(f);
+}
+function render(){
+ const revenue=db.sales.reduce((a,s)=>a+s.total,0);
+ const profit=db.sales.reduce((a,s)=>a+s.profit,0);
+ const due=db.dues.reduce((a,d)=>a+Math.max(0,d.amount-d.paid),0);
+ document.getElementById('totalSales').textContent=money(revenue);
+ document.getElementById('totalProfit').textContent=money(profit);
+ document.getElementById('totalProducts').textContent=db.products.length;
+ document.getElementById('totalDue').textContent=money(due);
+ document.getElementById('dueHeading').textContent=money(due);
+ document.getElementById('rRevenue').textContent=money(revenue);
+ document.getElementById('rProfit').textContent=money(profit);
+ document.getElementById('rCount').textContent=db.sales.length;
+ document.getElementById('rDue').textContent=money(due);
+ document.getElementById('recentSales').innerHTML=db.sales.slice(0,5).map(s=>`<div class="item row"><div><b>${safe(s.product)}</b><div class="muted">${safe(s.customer)} · ${s.qty} pcs</div></div><b>${money(s.total)}</b></div>`).join('')||'<div class="empty">No sales yet</div>';
+ document.getElementById('productList').innerHTML=db.products.map(p=>`<div class="item"><div class="row"><b>${safe(p.name)}</b><span class="badge">${p.qty} in stock</span></div><div class="muted">Buy ${money(p.buy)} · Sell ${money(p.sell)}</div><div class="actions"><button class="small light" onclick="editProduct('${p.id}')">Edit</button><button class="small red" onclick="deleteProduct('${p.id}')">Delete</button></div></div>`).join('')||'<div class="empty">No products added</div>';
+ document.getElementById('lowStock').innerHTML=db.products.filter(p=>p.qty<=5).map(p=>`<div class="item row"><span>${safe(p.name)}</span><b>${p.qty} left</b></div>`).join('')||'<p class="muted">No low stock alerts</p>';
+ document.getElementById('salesList').innerHTML=db.sales.slice(0,50).map(s=>`<div class="item row"><div><b>${safe(s.product)}</b><div class="muted">${safe(s.customer)} · ${s.qty} × ${money(s.price)} · ${s.payment}</div><div class="muted">${new Date(s.date).toLocaleString('en-IN')}</div></div><div><b>${money(s.total)}</b><div class="muted">Profit ${money(s.profit)}</div></div></div>`).join('')||'<div class="empty">No sales yet</div>';
+ document.getElementById('reportList').innerHTML=db.sales.map(s=>`<div class="item row"><span>${safe(s.product)} (${s.qty})</span><b>${money(s.total)}</b></div>`).join('')||'<div class="empty">No report data</div>';
+ document.getElementById('dueList').innerHTML=db.dues.map(d=>{const rem=Math.max(0,d.amount-d.paid);return `<div class="item"><div class="row"><b>${safe(d.name)}</b><b>${money(rem)}</b></div><div class="muted">${safe(d.note)} · Total ${money(d.amount)} · Paid ${money(d.paid)}</div>${rem>0?`<button class="small light" style="margin-top:8px" onclick="collectDue('${d.id}')">Receive Payment</button>`:'<span class="badge">Paid</span>'}</div>`}).join('')||'<div class="empty">No pending Udhaar</div>';
+ document.getElementById('billList').innerHTML=db.bills.map(b=>`<div class="item"><div class="row"><b>${safe(b.name)}</b><b>${money(b.total)}</b></div><div class="muted">${safe(b.product)} × ${b.qty} · ${new Date(b.date).toLocaleDateString('en-IN')}</div><div class="actions"><button class="small" onclick="shareBill('${b.id}')">WhatsApp</button><button class="small light" onclick="printBill('${b.id}')">Print / PDF</button></div></div>`).join('')||'<div class="empty">No bills generated</div>';
+ updateSelects();
+}
+document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+load();render();
+</script>
+</body>
+</html>

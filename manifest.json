@@ -1,0 +1,29 @@
+
+{
+  "id": "./",
+  "name": "DukaanSaathi Pro",
+  "short_name": "DukaanSaathi",
+  "description": "DukaanSaathi Pro - Smart Business, Stock, Sales and Udhaar Management App",
+  "lang": "hi",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f7f5",
+  "theme_color": "#123c2d",
+  "categories": ["business", "productivity", "finance"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
